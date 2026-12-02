@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioLearning - Tema 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            emailjs.init({ publicKey: "3LjnpLaDboHWv0VPY" });
+        })();
+    </script>
+    <style>
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .iframe-container { position: relative; width: 100%; height: 75vh; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+        .nav-btn { transition: all 0.3s ease; border-bottom: 3px solid transparent; white-space: nowrap; }
+        .nav-btn:hover { transform: translateY(-2px); }
+        .nav-btn.active { border-color: #10b981; color: #10b981; }
+        @keyframes pulse-dot { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        .dot-pulse { animation: pulse-dot 1.2s infinite; }
+        .question-img { max-width: 100%; height: auto; border-radius: 0.5rem; margin: 0.5rem 0; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans min-h-screen">
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex flex-col lg:flex-row justify-between items-center gap-4">
+                <div class="text-center lg:text-left">
+                    <h1 class="text-xl font-black text-emerald-600 tracking-tight">UNIDAD 2</h1>
+                    <p class="text-slate-500 font-bold text-xs uppercase">Tema 3.2: M.R.U.A</p>
+                </div>
+               
+                <nav class="flex flex-wrap justify-center gap-1 md:gap-4">
+                    <button onclick="prepQuiz('deber', this)" class="nav-btn active px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>🧪</span> Deber
+                    </button>
+                    <button onclick="prepQuiz('evaluacion', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📝</span> Repaso
+                    </button>
+                    <button onclick="prepQuiz('extra', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📚</span> Práctica
+                    </button>
+                    <button onclick="prepQuiz('evaluacion_final', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📊</span> Evaluación
+                    </button>
+                    <button onclick="showSection('pdf', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📋</span> Pizarra
+                    </button>
+                    <button onclick="showSection('video', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>🎥</span> Video
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+    <main id="app" class="max-w-5xl mx-auto p-6">
+    </main>
+    <script>
+        const DRIVE_PDF_URL = "https://drive.google.com/file/d/1_LyDMYFCf65jrQHBu-7-clx5gZfEpjB7/view?usp=sharing";
+        const DRIVE_VIDEO_URL = "https://drive.google.com/file/d/1dSv23D4GSzkq7LGO6GQKlDpu8-DvIYox/view?usp=sharing";
+
+        // PRINCIPAL (Deber + Repaso) 30 preguntas
+        const quizData = [
+            { question: 'En el gráfico que se muestra se representa la velocidad y el tiempo, con la información que se proporciona determine las magnitudes que se pueden calcular. <br> 1. La aceleración <br> 2. La posición inicial <br> 3. La distancia que recorre el cuerpo<br> <img src="https://drive.google.com/thumbnail?id=15kKopGNM_1LOJQysKG0L3ViWSq99SGVspWaY3k38U9Q&sz=w800-h600" width="300" height="300" alt="Descripción">', options: ['Solo 1', 'Solo 1 y 3', 'Solo 2 y 3', 'Solo 3'], answer: 'Solo 1 y 3', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=13kWrKWNC3wdHpyKj7DVF5-2um2WYregVFV1Aw8L6ezA&sz=w800-h600" width="300" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Durante una competencia, un ciclista de downhill desciende una montaña en trayectoria rectilínea, registra el siguiente gráfico de velocidad frente al tiempo: <br> <img src="https://drive.google.com/thumbnail?id=1xQAj4rhTg7mJIS_pE8kZk6JlalgwKI0Lz4fJmQlwC3o&sz=w800-h600" width="300" height="300" alt="Descripción"> <br> Con base en la información, determine la aceleración entre los 14 y 18 segundos:', options: ['7/2 m/s²', '-7/2 m/s²', '10/3 m/s²', '-10/3 m/s²'], answer: '-10/3 m/s²', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1Pt6n3VEMQnvZpvTfNwYOD2ERFQc5hyXNXICIlCt8V7Q&sz=w800-h600" width="450" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un velocista al terminar la carrera desacelera como muestra la figura:<br> <img src="https://drive.google.com/thumbnail?id=1O-GyqUZ4v_wnozLrok5si3EMIKHgF5ru7VzGSu8KArQ&sz=w800-h600" width="400" height="200" alt="Descripción"> <br> Con base en la información, determine la velocidad del velocista en el punto B.', options: ['10 m/s', '9 m/s', '8 m/s', '7 m/s'], answer: '7 m/s', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1GKZWa1wDG31BSLv8v9R4Rh6_J2tNPcGrY2fGv_rCkGM&sz=w800-h600" width="400" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un vehículo recorre desde el punto A hacia el punto B en trayectoria rectilínea en 8 segundos, en este tiempo la velocidad se cuadriplica. <br> Determine la aceleración del vehículo. <br> <img src="https://drive.google.com/thumbnail?id=1FRO8H20dx_m9KTzrlw6Ndu1kpom0g5gOWiCVAVNYYAI&sz=w800-h600" width="400" height="100" alt="Descripción">', options: ['15/8 m/s²', '15/4 m/s²', '25/2 m/s²', '25/8 m/s²'], answer: '15/8 m/s²', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1rk3SaBwYBO8zAfotFnkS-Kqscdmy_AKz_GZIikcUCv4&sz=w800-h600" width="400" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un vehículo que viaja a velocidad v, realiza un frenado brusco, lo que provoca que se detenga en 3 segundos. Determine la distancia recorrida hasta detenerse.', options: ['v²/2', '2v', '3v/2', 'v² − v'], answer: '3v/2', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1oR1yvBImRyei15GeXka5ZLlsI0XsIZ3DZ3sL_kxTgC8&sz=w800-h600" width="400" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un motociclista parte con velocidad de 3 m/s y tras recorrer 18 metros alcanza una velocidad de 9 m/s. Si partiera del reposo y con la misma aceleración, determine la velocidad que alcanzará tras recorrer la misma distancia (18 m).', options: ['6 m/s', '8 m/s', '2√6 m/s', '6√2 m/s'], answer: '6√2 m/s', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1oZWV2FfcKGQuM4hVPHgbXHJPUHUz6tAQhl2cZu9lFv0&sz=w800-h600" width="450" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Se muestra el gráfico v – t de un móvil que se desplaza en el eje x. Calcula su aceleración para el instante de 7 segundos. <br> <img src="https://drive.google.com/thumbnail?id=1a8QMJbWqLwkWDjTODA0_Hnrwp49UaVW3v_D5ganZ-w4&sz=w800-h600" width="300" height="250" alt="Descripción">', options: ['-2,5', '2,5', '-1,5', '1,5'], answer: '-2,5', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1gGQ17Mme_fn67EEVySfBCoItS9KEY1e2-T_XFpOCsbQ&sz=w800-h600" width="400" height="330" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'En el gráfico v – t, determina la aceleración del móvil para t = 3, si se sabe que se desplaza en el eje x. <br> <img src="https://drive.google.com/thumbnail?id=1I8dFyVA8INL6EdxvF-tJ4r2oI_CKQAVMA_IAT_TcNkA&sz=w800-h600" width="230" height="230" alt="Descripción">', options: ['0,5', '1', '1,5', '2,5'], answer: '1', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1U4yplaujLcExDkH6j5Q65wjM5j0-9r7YtLEoSwsyCzo&sz=w800-h600" width="400" height="320" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Si un cuerpo se mueve describiendo una trayectoria rectilínea, con una rapidez que varía con respecto al tiempo como indica el gráfico, calcula la distancia recorrida hasta detenerse en el intervalo de tiempo indicado. <br> <img src="https://drive.google.com/thumbnail?id=13wlwbbnQ_H_CbRb-s4bMyzXvZxmj9dmZ6J-xWNQ4w1o&sz=w800-h600" width="250" height="220" alt="Descripción">', options: ['200 m', '100 m', '400 m', '350 m'], answer: '100 m', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1tKG3v2k19wKXYX0E4JG_rXrWM0kfwHMEO51z1u0tPM8&sz=w800-h600" width="280" height="220" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Calcula el módulo de la aceleración. (asume MRUV)  <br> <img src="https://drive.google.com/thumbnail?id=1h-EVMH-y9yvfjAAbj27S0DGfE70_aqQUjAdtBeeg8WM&sz=w800-h600" width="380" height="120" alt="Descripción">', options: ['5 m/s²', '4 m/s²', '8 m/s²', '9 m/s²'], answer: '4 m/s²', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=13nDOnHojFUWFOPNd98vHnDk5p7h9WMGRAIKp-XxRN4U&sz=w800-h600" width="380" height="220" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Si un cuerpo parte del reposo con M.R.U.V. y avanza 50 m en 5 s, ¿cuál es el módulo de su aceleración en m/s²?', options: ['4 m/s²', '5 m/s²', '3 m/s²', '6 m/s²'], answer: '4 m/s²', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1kxvFPkUp538PAb9-L2gus8EYnsgC7uo97PU5Uv1EVwY&sz=w800-h600" width="400" height="220" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un móvil con M.R.U.V cubre la distancia entre dos puntos que distan entre sí 50 m en 5 s. Si la rapidez con la que parte es de 15 m/s, ¿cuál es el módulo de su aceleración?', options: ['-3', '-6', '-2', '-4'], answer: '-2', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1LtDuJTTtSJp0b4e1lST1Wvgm_mH24cQxm3A0aPYntVA&sz=w800-h600" width="400" height="320" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un móvil con M.R.U.V. pasa por dos puntos con velocidades módulos de 3 m/s y 7 m/s. Si dichos puntos están separados 50 m, ¿qué tiempo empleó en el recorrido?', options: ['2 s', '4 s', '8 s', '10 s'], answer: '10 s', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=15oJqH-VWCFin2bHcpZmY-pnv5gCm8DelxCQSjLu-wso&sz=w800-h600" width="300" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un móvil partió del reposo con una aceleración de módulo 20 m/s². Cuando su rapidez sea de 100 m/s, ¿qué distancia habrá recorrido?', options: ['250 m', '450 m', '500 m', '800 m'], answer: '250 m', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1i-EfXCLkpNxcUwBuGWpByTKTOmoWDX-6G-_7iB1VnCU&sz=w800-h600" width="300" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Se muestra la gráfica V – t de un coche que se mueve en el eje x, determina cuáles de las siguientes proposiciones son correctas. <br> I. Durante los primeros cuatro segundos se mueve hacia la derecha. <br> II. A partir del cuarto segundo acelera uniformemente. <br> III. El módulo de su desplazamiento durante los 10 s es 10 m.  <br> <img src="https://drive.google.com/thumbnail?id=1uMzj9QgCuSvKNkff1TtWgC_q8bJM3XL1ixjO2DrDaBs&sz=w800-h600" width="200" height="200" alt="Descripción">', options: ['VVV', 'FFF', 'FVF', 'VFV'], answer: 'VVV', explanation: 'I es verdadera: En los primeros 4 s la velocidad es +10 m/s (positiva), por lo que el coche se mueve hacia la derecha. <br> II es verdadera: A partir de t = 4 s la velocidad varía linealmente de −10 m/s a 0 m/s (hasta t = 10 s). Eso implica aceleración constante (uniforme). <br> III es verdadera: El desplazamiento es el área bajo la gráfica: <br> 0 a 4 s → +40 m <br> 4 a 10 s → −30 m <br> Desplazamiento neto = +10 m → módulo = 10 m. <br> Por tanto las tres proposiciones son correctas.', multi: 'OFF', maxSelect: 1 },
+            { question: 'De acuerdo al gráfico V – t, calcular la distancia recorrida por el móvil. <br> <img src="https://drive.google.com/thumbnail?id=1djY7F94v_FpD2i6Knyw8bxOnkeas3-r6eu9xcX8GHaQ&sz=w800-h600" width="200" height="200" alt="Descripción">', options: ['96', '104', '220', '114'], answer: '104', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=14ZZ7fvI56TVvW-JN-gEEst-Recg-Rmk2cDJs6KqIlq0&sz=w800-h600" width="420" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un ciclista con M.R.U.V entra en una pendiente con una rapidez de 14 m/s y llega al final de ella con 2 m/s. Si todo el trayecto lo recorrió en 4 segundos, ¿cuál fue el módulo de su aceleración?', options: ['3', '12', '-3', '-12'], answer: '-3', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1OYZfHByOZ5l_tnpZqzJ6ihGZwYM6LFAXVfnwI8rR84w&sz=w800-h600" width="300" height="200" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un auto con M.R.U.V. tiene una rapidez inicial de 5 m/s. Si al pasar por un cruce empieza a acelerar a razón de 2 m/s², calcula el espacio recorrido en 6 segundos.', options: ['54 m', '48 m', '42 m', '66 m'], answer: '66 m', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Calcula la rapidez final de un auto que pasa por un punto a 12 m/s y acelera a razón de 4 m/s² durante 3 segundos.', options: ['12 m/s', '24 m/s', '36 m/s', '48 m/s'], answer: '24 m/s', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Calcula el tiempo en el que un automóvil se detiene, si su rapidez era de 20 m/s y recorrió 100 metros hasta detenerse. (El automóvil realiza un M.R.U.V.)', options: ['5 s', '10 s', '15 s', '20 s'], answer: '10 s', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Si la gráfica representa la rapidez (v) de un objeto que se mueve a lo largo de una línea recta en función del tiempo (t), ¿qué intervalo de tiempo representa la aceleración constante pero diferente de cero?', options: ['KL', 'LM', 'MN', 'NR'], answer: 'LM', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'El espacio recorrido por una partícula en un movimiento rectilíneo está dada por: x = 2t² + t + 4, donde t se mide en segundos y x en metros. Si el movimiento se inicia en el instante t = 0, calcula la rapidez (en m/s) que tiene la partícula al cabo de 4 s.', options: ['16 m/s', '18 m/s', '17 m/s', '20 m/s'], answer: '17 m/s', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Con base en la gráfica, determine la distancia recorrida entre los 2 y 3 segundos.<br> <img src="https://i.ibb.co/gLMdkz3x/Captura-de-pantalla-2026-07-11-144552.png" alt="Descripción de la imagen" width="400" height="280">', options: ['0,5 m', '2.5 m', '3 m', '3.5 m'], answer: '2.5 m', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Con base en la gráfica, determine las aceleraciones en los tres tramos. <br> <img src="https://i.ibb.co/VpJ1Gq5M/Captura-de-pantalla-2026-07-11-145011.png" alt="Descripción de la imagen" width="400" height="280">', options: ['-3, 3 y 1', '3, -3 y -1', '-2, 3 y 1', '-4, 2 y 1'], answer: '-3, 3 y 1', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Escribe V o F según corresponda y marca la secuencia correcta. <br> I. En el MRUV, en tiempos iguales se recorren espacios iguales. ( ) <br> II. En el MRUV, la aceleración varía en forma constante. ( ) <br> III. En el MRUV, la velocidad varía en forma constante. ( ) <br> IV. Si un móvil parte del reposo, su velocidad es nula ( )', options: ['VVFF', 'FFVV', 'FVVF', 'FVFV'], answer: 'FFVV', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Calcula el módulo de la aceleración si el móvil realiza MRUV. <br> <img src="https://i.ibb.co/nSRBHsK/Captura-de-pantalla-2026-07-11-145430.png" alt="Descripción de la imagen" width="400" height="100">', options: ['3 m/s²', '4 m/s²', '2 m/s²', '5 m/s²'], answer: '2 m/s²', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un camión atraviesa un cruce con una rapidez de 15 m/s; si 4 segundos más tarde su rapidez es de 7 m/s, ¿cuál es su aceleración?', options: ['+3 m/s²', '+4 m/s²', '+5 m/s²', '-2 m/s²'], answer: '-2 m/s²', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Una motocicleta se mueve con MRUV y con una rapidez de 20 m/s. Si empieza a frenar, hasta que logra detenerse en 10 s, calcula el espacio que recorrió desde que empezó a frenar hasta que se detuvo.', options: ['90 m', '80 m', '100 m', '110 m'], answer: '100 m', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Si un automóvil con rapidez de 108 km/h es frenado uniformemente en razón de 5 m/s², ¿Qué tiempo demora en detenerse?', options: ['5 s', '4 s', '2 s', '6 s'], answer: '6 s', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Del problema anterior, ¿qué espacio recorrió el automóvil hasta que se detuvo?', options: ['20 m', '90 m', '45 m', '270 m'], answer: '90 m', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 }
+        ];
+
+        // Práctica 20 preguntas
+        const quizDataExtra = [
+            { question: 'Calcula el módulo de la aceleración. (asume MRUV) <br> <img src="https://i.ibb.co/hJdhfvdJ/Captura-de-pantalla-2026-07-11-151446.png" alt="Descripción de la imagen" width="400" height="150">', options: ['5 m/s²', '4 m/s²', '8 m/s²', '12 m/s²'], answer: '4 m/s²', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Del problema anterior, ¿qué espacio recorrió el móvil entre los puntos A y B?', options: ['50 m', '60 m', '40 m', '30 m'], answer: '40 m', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Aníbal conduce su camioneta y ve al profesor Jesús en medio de la pista, aplica los frenos y su reacción para frenar tarda 0,5 segundos. Si la camioneta avanzaba con una velocidad constante de 72 km/h y al aplicar los frenos desacelera uniformemente a razón de 5 m/s², ¿a qué distancia del punto en que Aníbal vio a Jesús se detendrá la camioneta?', options: ['50 m', '80 m', '70 m', '60 m'], answer: '50 m', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Jaimito va en su automóvil a 108 km/h en una zona donde la velocidad máxima es de módulo 100 km/h. Un policía motorizado parte en persecución justo cuando el auto pasa en frente de él. Si la aceleración constante del policía es de módulo 2 m/s², ¿luego de qué tiempo lo alcanzará? (el automóvil se mueve con MRU).', options: ['40 s', '15 s', '45 s', '30 s'], answer: '30 s', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Dado el gráfico V – t de un móvil, calcula la posición de este en t = 6 s, si para t = 0 s se encontraba en la posición x = –20 m. <br> <img src="https://i.ibb.co/bM2mv5sh/Captura-de-pantalla-2026-07-11-153419.png" alt="Descripción de la imagen" width="300" height="300">', options: ['6 m', '-5 m', '5 m', '-6 m'], answer: '-5 m', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'A partir del siguiente gráfico V – t, determina el tiempo que demora el móvil para llegar al origen, si parte de la posición x = 10 m. <br> <img src="https://i.ibb.co/QvCzVt1H/Captura-de-pantalla-2026-07-11-153539.png" alt="Descripción de la imagen" width="250" height="200">', options: ['5 s', '7 s', '3 s', '8 s'], answer: '7 s', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'De acuerdo con el gráfico V – t, calcula el módulo de aceleración. <br> <img src="https://i.ibb.co/HTDb7RBz/Captura-de-pantalla-2026-07-11-153641.png" alt="Descripción de la imagen" width="250" height="200">', options: ['1 m/s²', '2 m/s²', '3 m/s²', '5 m/s²'], answer: '3 m/s²', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'De acuerdo con el gráfico V – t, calcula la aceleración <br> <img src="https://i.ibb.co/v6cCGKZM/Captura-de-pantalla-2026-07-11-153806.png" alt="Descripción de la imagen" width="350" height="300">', options: ['-1 m/s²', '-2 m/s²', '-3 m/s²', '-4 m/s²'], answer: '-3 m/s²', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'De acuerdo con el grafico V – t, calcula la aceleración para: t = 12. <br> <img src="https://i.ibb.co/RkX1NcNs/Captura-de-pantalla-2026-07-11-154138.png" alt="Descripción de la imagen" width="280" height="300">', options: ['1 m/s²', '-1 m/s²', '2 m/s²', '-2 m/s²'], answer: '-2 m/s²', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Una automovilista viaja a 54 km/h cuando observa que un semáforo a 240 m delante de ella se pone en rojo. El semáforo está programado para permanecer en rojo durante 24 segundos. Si la automovilista desea pasar el semáforo sin detenerse justo cuando se pone en verde nuevamente, determina (a) la desaceleración uniforme requerida del automóvil, (b) la velocidad del automóvil al pasar el semáforo', options: ['−3/4 m/s²; v = 18 km/h', '−5/12 m/s²; v = 5 m/s', '2/3 m/s²; v = 20 m/s', '−1/2 m/s²; v = 2/3 m/s'], answer: '−5/12 m/s²; v = 5 m/s', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Una automovilista entra a una autopista a 36 km/h y acelera uniformemente hasta 72 km/h. A partir del odómetro en el coche, la automovilista sabe que recorrió 150 m mientras aceleraba. Determina (a) la aceleración del coche, (b) el tiempo requerido para alcanzar los 72 km/h.', options: ['2 m/s²; 20 s', '3 m/s²; 12 s', '1 m/s²; 10 s', '−1 m/s²; 8 s'], answer: '1 m/s²; 10 s', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'De acuerdo con el grafico V – t, calcula la distancia de frenado. <br> <img src="https://i.ibb.co/PGwZ3qJt/Captura-de-pantalla-2026-07-11-154955.png" alt="Descripción de la imagen" width="260" height="250">', options: ['5 m', '10 m', '15 m', '25 m'], answer: '25 m', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un coche partió desde el reposo y aceleró uniformemente hasta alcanzar una velocidad de 20 m/s después de 5 segundos. ¿Cuál es la aceleración del coche?', options: ['1 m/s²', '-1 m/s²', '4 m/s²', '-2 m/s²'], answer: '4 m/s²', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un autobús inicialmente en reposo aceleró uniformemente con una aceleración de 4 m/s². ¿Cuál es la velocidad del autobús al final de 5 segundos?', options: ['20 m/s', '15 m/s', '12 m/s', '3 m/s'], answer: '20 m/s', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un tren viaja a 144 km/h mientras se acerca a una estación. (a) Convierte 144 km/h a m/s. (b) ¿Cuál debe ser su desaceleración para detenerse en la estación, que está a 1000 m de distancia? (c) ¿Cuánto tiempo tarda el tren en detenerse?', options: ['40 m/s, -4/5 m/s², 50 s', '44 m/s, -5/4 m/s², 20 s', '30 m/s, -2/5 m/s², 30 s', '45 m/s, -7/5 m/s², 50 s'], answer: '40 m/s, -4/5 m/s², 50 s', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un coche parte desde el reposo con aceleración uniforme. En el séptimo segundo de su movimiento, recorre 19.5 m. a) Encuentra la aceleración del coche', options: ['36/17 m/s²', '49/39 m/s²', '39/49 m/s²', '17/36 m/s²'], answer: '39/49 m/s²', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un cuerpo parte del reposo con una aceleración constante de 5 m/s². ¿Qué velocidad tendrá al cabo de 8 segundos? ¿Qué distancia habrá recorrido?', options: ['30 m/s, 42 m', '20 m/s, 130 m', '25 m/s, 250 m', '40 m/s, 160 m'], answer: '40 m/s, 160 m', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un móvil se mueve con una velocidad inicial de 10 m/s y una aceleración de -2 m/s². ¿Cuánto tiempo tardará en detenerse? ¿Qué distancia recorrerá hasta detenerse?', options: ['5 s, 25 m', '5 s, 23 m', '5 s, 22 m', '4 s, 27 m'], answer: '5 s, 25 m', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un coche acelera uniformemente desde el reposo hasta alcanzar una velocidad de 30 m/s en 10 segundos. ¿Cuál es su aceleración? ¿Qué distancia recorre en este tiempo?', options: ['3 m/s²; 150 m', '3 m/s²; 155 m', '4 m/s²; 150 m', '3 m/s²; 158 m'], answer: '3 m/s²; 150 m', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un tren parte del reposo y acelera uniformemente a razón de 2 m/s². ¿Qué distancia recorrerá en 30 segundos?', options: ['850 m', '700 m', '124 m', '900 m'], answer: '900 m', explanation: 'Explicación pendiente.', multi: 'OFF', maxSelect: 1 }
+        ];
+
+        // EVALUACIÓN 16 preguntas
+        const quizDataEvaluacion = [
+            { question: 'Un automóvil deportivo arranca desde el reposo en una avenida recta de la ciudad. Si después de 6 segundos de mantener una aceleración uniforme alcanza una rapidez final de 30 m/s, ¿cuál es el módulo de su aceleración?', options: ['3 m/s²', '5 m/s²', '4 m/s²', '6 m/s²'], answer: '5 m/s²', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1isb0s5Yj0U8Iz21VrnYrWh2OoK44JFle6idYzFc-Pqw&sz=w800-h600" width="400" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un motociclista se desplaza inicialmente con una rapidez de 10 m/s y decide acelerar a razón constante de 3 m/s². ¿Cuál será la rapidez final expresada en m/s que alcanzará la motocicleta al cabo de 5 s?', options: ['15 m/s', '20 m/s', '25 m/s', '30 m/s'], answer: '25 m/s', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1xFVR87xJR2iWV1wruLVitY9pqVRnednCbIAyzXMLj7w&sz=w800-h600" width="400" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un ciclista que desciende por una pendiente recta pasa por un punto de control con una rapidez de 4 m/s. Si mantiene una aceleración constante de 2 m/s², ¿cuántos segundos requerirá para duplicar su rapidez inicial?', options: ['2 s', '4 s', '6 s', '8 s'], answer: '2 s', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1N7C1cgAkWTi8jAUW-Ok20NI1wGui5JM83bR7Vvr0bzk&sz=w800-h600" width="400" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un tren metropolitano parte del reposo en una estación y acelera uniformemente a razón de 4 m/s² durante 10 s. Calcule la distancia total en metros que logra recorrer en ese intervalo de tiempo.', options: ['100 m', '200 m', '300 m', '400 m'], answer: '200 m', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1zXRS2NbzsOhyv6XxeeymxQEfsVF3oPJwwBmuke_V0lQ&sz=w800-h600" width="400" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un proyectil de pruebas ingresa a un bloque de material denso con una rapidez de 50 m/s y se frena uniformemente hasta detenerse tras perforar una distancia lineal de 5 m. Calcule la magnitud de la desaceleración experimentada por el proyectil dentro del bloque.', options: ['150 m/s²', '200 m/s²', '250 m/s²', '500 m/s²'], answer: '250 m/s²', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1_3ugQ20BFvZb6eUHqMnZAcefCdiJy3Zcb29WkO9oPq4&sz=w800-h600" width="400" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un motociclista parte con una velocidad inicial de 3 m/s y, tras recorrer una distancia recta de 18 m, alcanza una velocidad final de 9 m/s. Si el motociclista partiera del reposo manteniendo exactamente la misma aceleración constante, ¿cuál sería la velocidad en m/s que alcanzaría tras recorrer esa misma distancia de 18 m?', options: ['√2 m/s', '12 m/s', '8 m/s', '6√2 m/s'], answer: '6√2 m/s', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1CGvkebvcDDiuOF6zRV1aqAmDkPSoJWkXi7I3IjJ7jHs&sz=w800-h600" width="400" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un repartidor de mercancías avanza en su camioneta a una velocidad constante de 20 m/s cuando ve un desperfecto en la vía pública. El repartidor tarda un tiempo de reacción de 1 s en pisar el pedal de freno. Desde que aplica los frenos, el vehículo desacelera uniformemente a razón de 4 m/s² hasta detenerse. ¿Cuál es la distancia total en metros que recorre el vehículo desde el instante en que vio el desperfecto?', options: ['100 m', '90 m', '80 m', '70 m'], answer: '70 m', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=13V2X9-PDFW3ks7AIjHSxcjb1Wbu-A2_NOdPWZUYHEHA&sz=w800-h600" width="450" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un agente motorizado de la Comisión de Tránsito se encuentra estacionado en un puesto de control. En ese instante, un automóvil infractor pasa por el frente a una velocidad constante de 30 m/s (M.R.U.). Si la motocicleta del agente arranca inmediatamente en su persecución con una aceleración constante de 3 m/s², ¿en cuántos segundos logrará el agente alcanzar al automóvil?', options: ['10 s', '15 s', '20 s', '25 s'], answer: '20 s', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1eDufkkZXAcJNUr6EEjOlEvXwMYfCj3Ij5wABX38LEtM&sz=w800-h600" width="450" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un atleta olímpico termina una carrera de velocidad y comienza a frenar de forma uniforme. Si pasa por el punto A con una rapidez de 11 m/s, transcurren 4 s hasta llegar al punto B, y luego tarda 6 s más en detenerse por completo con la misma desaceleración constante, calcule la rapidez en m/s que tenía el atleta al pasar por el punto B.', options: ['5.6 m/s', '6 m/s', '6.6 m/s', '8 m/s'], answer: '6.6 m/s', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1i9qFp3TwYPxdhTEhgs1vgyYpimO1r31XyLmNG-h-n70&sz=w800-h600" width="450" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un montacargas eléctrico dentro de una bodega industrial arranca desde el reposo y acelera uniformemente a razón de 2 m/s² durante un tiempo de 10 s. Luego de este lapso, ¿cuál es la distancia en metros que ha logrado avanzar desde su punto de inicio?', options: ['50 m', '100 m', '150 m', '200 m'], answer: '100 m', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1rzbVQwKLJpxWqTmefroW8YC3NzGMmZTplct0ByV_8j4&sz=w800-h600" width="450" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un coche parte del reposo y en 5,0 s alcanza v = 20,0 m/s con aceleración constante. <br> a) ¿Cuál es la aceleración? <br> b) ¿Qué distancia recorrió en esos 5 s?', options: ['a = 4 m/s², d = 50 m', 'a = 5 m/s², d = 20 m', 'a = 4 m/s², d = 30 m', 'a = 5 m/s², d = 60 m'], answer: 'a = 4 m/s², d = 50 m', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1eLWATN3mBQad_DJiQAyd6vVSL3hy7_rPo9R-ihc_kTg&sz=w800-h600" width="450" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un objeto se mueve con v₀ = 12,0 m/s y acelera uniformemente a a = −3,0 m/s². a) ¿En cuánto tiempo se detendrá y b) qué distancia recorrerá hasta detenerse?', options: ['t = 4 s, d = 12 m', 't = 3 s, d = 24 m', 't = 4 s, d = 20 m', 't = 4 s, d = 24 m'], answer: 't = 4 s, d = 24 m', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1fv-NEu8yBWOMkXx32V26K6wkvvfxK-mpmIiPBbRLUNg&sz=w800-h600" width="450" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un automóvil circula a 72 km/h. El conductor frena con aceleración constante a = −4,0 m/s². ¿Cuál es la distancia de frenado hasta detenerse?', options: ['d = 50 m', 'd = 30 m', 'd = 40 m', 'd = 60 m'], answer: 'd = 50 m', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1VYWuQbiaXrZDjboybw9ONKB3fYPZeQK0oJuCWicV0rE&sz=w800-h600" width="400" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un móvil parte con v₀ = 0. Acelera uniformemente con a = 3,0 m/s² durante 4,0 s, luego mantiene velocidad constante (sin aceleración) durante 6,0 s. a) Calcula la velocidad final al terminar las fases y b) la distancia total recorrida.', options: ['v = 12; d = 24 m', 'v = 10; d = 96 m', 'v = 12; d = 96 m', 'v = 12; d = 72 m'], answer: 'v = 12; d = 96 m', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1-lsbnjkJKJtSTjTapvhdbAZTm_HyQUuHXFo4 $<r9ZU&sz=w800-h600" width="400" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un ciclista aumenta su velocidad de 6 m/s a 14 m/s en 4 segundos. a) ¿Cuál es su aceleración? y b) ¿Qué distancia recorre en ese intervalo?', options: ['a = 4 m/s²; d = 30 m', 'a = 2 m/s²; d = 40 m', 'a = 4 m/s²; d = 40 m', 'a = 2 m/s²; d = 30 m'], answer: 'a = 2 m/s²; d = 40 m', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1xaSNVOGgWC6O3jctVvyBgkmKcjXmEThTNr3vkeo2LcQ&sz=w800-h600" width="400" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un objeto con velocidad inicial v₀ = 18 m/s desacelera uniformemente a razón de −2 m/s². <br> ¿Qué distancia recorre hasta detenerse?', options: ['d = 81 m', 'd = 100 m', 'd = 96 m', 'd = 72 m'], answer: 'd = 81 m', explanation: '<br> <img src="https://drive.google.com/thumbnail?id=1P5I-Rb81MoKBtXEcsZWyIkRAeEJA_UZP47KA2G4Y2mY&sz=w800-h600" width="400" height="300" alt="Descripción">', multi: 'OFF', maxSelect: 1 }
+        ];
+
+        // ========== CONFIGURACIÓN DEL TEMPORIZADOR DE EVALUACIÓN ==========
+        const EVAL_TIMER_SECONDS = 960; // 16 minutos
+
+        const EVAL_TIMER_PHASES = [
+            { minSeconds: 480, colorClass: 'text-emerald-600 bg-emerald-50 border-emerald-300' },
+            { minSeconds: 60,  colorClass: 'text-amber-600 bg-amber-50 border-amber-300' },
+            { minSeconds: 0,   colorClass: 'text-red-600 bg-red-50 border-red-300' }
+        ];
+        // ==================================================================
+
+        let state = {
+            currentMode: 'deber',
+            view: 'quiz_home',
+            studentName: '',
+            studentEmail: '',
+            activeQuestions: [],
+            currentQuestion: 0,
+            score: 0,
+            selectedAnswer: null,
+            isAnswerCorrect: null,
+            emailStatus: null,
+            emailAnalysis: null,
+            emailAnalysisMsg: '',
+            timeLeft: 0
+        };
+
+        let timerInterval = null;
+
+        const disposableDomains = [
+            'tempmail.com','temp-mail.org','guerrillamail.com','10minutemail.com','mailinator.com',
+            'yopmail.com','throwawaymail.com','fakeinbox.com','trashmail.com','getnada.com',
+            'maildrop.cc','dispostable.com','sharklasers.com','guerrillamailblock.com'
+        ];
+        const trustedProviders = [
+            'gmail.com','googlemail.com','hotmail.com','hotmail.es','hotmail.co.uk','outlook.com',
+            'outlook.es','live.com','msn.com','yahoo.com','yahoo.es','icloud.com','me.com',
+            'protonmail.com','proton.me','aol.com','zoho.com','gmx.com','mail.com'
+        ];
+
+        function isValidEmailFormat(email) {
+            const re = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+            return re.test(email) && email.length <= 254 && !email.includes('..') && !email.startsWith('.') && !email.endsWith('.');
+        }
+
+        function analyzeEmail(email) {
+            const lower = email.toLowerCase().trim();
+            if (!lower) return { valid: false, msg: 'Escribe un correo electrónico.' };
+            if (!isValidEmailFormat(lower)) return { valid: false, msg: 'Formato inválido. Revisa que tenga @ y un dominio correcto.' };
+            const domain = lower.split('@')[1];
+            if (!domain || domain.length < 3) return { valid: false, msg: 'Dominio incompleto o inválido.' };
+            if (disposableDomains.some(d => domain === d || domain.endsWith('.' + d))) {
+                return { valid: false, msg: 'Correo temporal / desechable detectado. Usa un correo real.' };
+            }
+            const isTrusted = trustedProviders.some(p => domain === p);
+            const hasGoodTld = /\.(com|es|net|org|edu|gov|mx|ar|co|uk|de|fr|it|pt|br|cl)$/i.test(domain);
+            if (!hasGoodTld && !isTrusted) {
+                return { valid: false, msg: 'Dominio poco común o sospechoso. Usa Gmail, Hotmail/Outlook, Yahoo, etc.' };
+            }
+            let analysisText = '';
+            if (domain.includes('hotmail') || domain.includes('outlook') || domain.includes('live.com') || domain.includes('msn.com')) {
+                analysisText = 'Análisis: proveedor Microsoft (Hotmail/Outlook) detectado · formato correcto · dominio legítimo';
+            } else if (domain.includes('gmail') || domain.includes('googlemail')) {
+                analysisText = 'Análisis: proveedor Google (Gmail) detectado · formato correcto · dominio legítimo';
+            } else if (isTrusted) {
+                analysisText = 'Análisis: proveedor conocido · formato correcto · dominio legítimo';
+            } else {
+                analysisText = 'Análisis: formato válido · dominio con TLD estándar · no se detectaron patrones de correo temporal';
+            }
+            return { valid: true, msg: analysisText };
+        }
+
+        function showSection(section, btn) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            stopTimer();
+            const app = document.getElementById('app');
+            if (section === 'pdf') {
+                app.innerHTML = `<div class="animate-fade-in"><h2 class="text-xl font-bold mb-4">📄 Pizarra Virtual</h2><div class="iframe-container"><iframe src="${DRIVE_PDF_URL}" width="100%" height="100%" allow="autoplay"></iframe></div></div>`;
+            } else if (section === 'video') {
+                app.innerHTML = `<div class="animate-fade-in"><h2 class="text-xl font-bold mb-4">🎥 Video Clase</h2><div class="iframe-container"><iframe src="${DRIVE_VIDEO_URL}" width="100%" height="100%" allow="autoplay"></iframe></div></div>`;
+            }
+        }
+
+        function prepQuiz(mode, btn) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            stopTimer();
+            state = {
+                currentMode: mode,
+                view: 'quiz_home',
+                studentName: '',
+                studentEmail: '',
+                activeQuestions: [],
+                currentQuestion: 0,
+                score: 0,
+                selectedAnswer: null,
+                isAnswerCorrect: null,
+                emailStatus: null,
+                emailAnalysis: null,
+                emailAnalysisMsg: '',
+                timeLeft: 0
+            };
+            render();
+        }
+
+        function startQuiz() {
+            if (state.currentMode === 'deber') {
+                state.activeQuestions = [...quizData];
+            } else if (state.currentMode === 'evaluacion') {
+                state.activeQuestions = [...quizData]
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 10);
+            } else if (state.currentMode === 'extra') {
+                state.activeQuestions = [...quizDataExtra];
+            } else if (state.currentMode === 'evaluacion_final') {
+                state.activeQuestions = [...quizDataEvaluacion];
+            }
+            state.view = 'name_input';
+            state.emailAnalysis = null;
+            state.emailAnalysisMsg = '';
+            render();
+        }
+
+        function onEmailInput() {
+            const e = document.getElementById('email-in');
+            if (!e) return;
+            const val = e.value.trim();
+            if (val.length < 5) {
+                state.emailAnalysis = null;
+                state.emailAnalysisMsg = '';
+                updateEmailUI();
+                return;
+            }
+            state.emailAnalysis = 'checking';
+            state.emailAnalysisMsg = 'Analizando correo…';
+            updateEmailUI();
+            clearTimeout(window._emailCheckTimer);
+            window._emailCheckTimer = setTimeout(() => {
+                const result = analyzeEmail(val);
+                state.emailAnalysis = result.valid ? 'valid' : 'invalid';
+                state.emailAnalysisMsg = result.msg;
+                updateEmailUI();
+            }, 600);
+        }
+
+        function updateEmailUI() {
+            const feedback = document.getElementById('email-feedback');
+            const analysis = document.getElementById('email-analysis');
+            const input = document.getElementById('email-in');
+            if (!feedback || !analysis || !input) return;
+            if (state.emailAnalysis === 'checking') {
+                feedback.innerHTML = `<span class="text-slate-500 text-sm flex items-center gap-2"><span class="dot-pulse">●</span> Verificando…</span>`;
+                analysis.innerHTML = `<p class="text-xs text-slate-400 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-red-400', 'border-emerald-400');
+                input.classList.add('border-slate-300');
+            } else if (state.emailAnalysis === 'invalid') {
+                feedback.innerHTML = `<span class="text-red-600 text-sm font-semibold">✗ Correo no válido o inexistente</span>`;
+                analysis.innerHTML = `<p class="text-xs text-red-500/80 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-emerald-400', 'border-slate-300');
+                input.classList.add('border-red-400');
+            } else if (state.emailAnalysis === 'valid') {
+                feedback.innerHTML = `<span class="text-emerald-600 text-sm font-semibold">✓ Correo aceptado</span>`;
+                analysis.innerHTML = `<p class="text-xs text-emerald-600/80 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-red-400', 'border-slate-300');
+                input.classList.add('border-emerald-400');
+            } else {
+                feedback.innerHTML = '';
+                analysis.innerHTML = '';
+                input.classList.remove('border-red-400', 'border-emerald-400');
+                input.classList.add('border-slate-300');
+            }
+        }
+
+        function validaDatos() {
+            const n = document.getElementById('name-in').value.trim();
+            const e = document.getElementById('email-in').value.trim();
+            if (n.length <= 2) {
+                alert("Ingresa nombre completo (mínimo 3 caracteres).");
+                return;
+            }
+            const result = analyzeEmail(e);
+            state.emailAnalysis = result.valid ? 'valid' : 'invalid';
+            state.emailAnalysisMsg = result.msg;
+            updateEmailUI();
+            if (!result.valid) return;
+            state.studentName = n;
+            state.studentEmail = e;
+            state.view = 'playing';
+            if (state.currentMode === 'evaluacion_final') {
+                startTimer();
+            }
+            render();
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `m:{s}`;
+        }
+
+        function getTimerPhaseClass(remaining) {
+            for (const phase of EVAL_TIMER_PHASES) {
+                if (remaining >= phase.minSeconds) {
+                    return phase.colorClass;
+                }
+            }
+            return EVAL_TIMER_PHASES[EVAL_TIMER_PHASES.length - 1].colorClass;
+        }
+
+        function startTimer() {
+            stopTimer();
+            state.timeLeft = EVAL_TIMER_SECONDS;
+            timerInterval = setInterval(() => {
+                state.timeLeft--;
+                if (state.timeLeft <= 0) {
+                    state.timeLeft = 0;
+                    stopTimer();
+                    state.view = 'results';
+                    render();
+                    enviarCorreo();
+                    return;
+                }
+                const timerEl = document.getElementById('eval-timer');
+                if (timerEl) {
+                    timerEl.textContent = formatTime(state.timeLeft);
+                    timerEl.className = `px-3 py-1.5 rounded-xl border-2 font-black text-sm tabular-nums ${getTimerPhaseClass(state.timeLeft)}`;
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function isMultiQuestion(q) {
+            return q.multi === 'ON';
+        }
+
+        function arraysEqual(a, b) {
+            if (!Array.isArray(a) || !Array.isArray(b)) return false;
+            if (a.length !== b.length) return false;
+            const sa = [...a].sort();
+            const sb = [...b].sort();
+            return sa.every((v, i) => v === sb[i]);
+        }
+
+        function handleAnswer(idx) {
+            if (state.isAnswerCorrect !== null) return;
+            const currentQ = state.activeQuestions[state.currentQuestion];
+            const option = currentQ.options[idx];
+
+            if (isMultiQuestion(currentQ)) {
+                let selected = Array.isArray(state.selectedAnswer) ? [...state.selectedAnswer] : [];
+                const pos = selected.indexOf(option);
+                if (pos > -1) {
+                    selected.splice(pos, 1);
+                } else {
+                    if (selected.length >= currentQ.maxSelect) return;
+                    selected.push(option);
+                }
+                state.selectedAnswer = selected;
+                render();
+            } else {
+                if (state.selectedAnswer !== null) return;
+                state.selectedAnswer = option;
+                state.isAnswerCorrect = (option === currentQ.answer);
+                if (state.isAnswerCorrect) state.score++;
+                render();
+                if (state.isAnswerCorrect) {
+                    setTimeout(() => nextQuestion(), 1000);
+                }
+            }
+        }
+
+        function checkMultiAnswer() {
+            if (state.isAnswerCorrect !== null) return;
+            const currentQ = state.activeQuestions[state.currentQuestion];
+            if (!isMultiQuestion(currentQ)) return;
+            const selected = Array.isArray(state.selectedAnswer) ? state.selectedAnswer : [];
+            if (selected.length === 0) return;
+            const correctAnswers = Array.isArray(currentQ.answer) ? currentQ.answer : [currentQ.answer];
+            state.isAnswerCorrect = arraysEqual(selected, correctAnswers);
+            if (state.isAnswerCorrect) state.score++;
+            render();
+            if (state.isAnswerCorrect) {
+                setTimeout(() => nextQuestion(), 1000);
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestion + 1 < state.activeQuestions.length) {
+                state.currentQuestion++;
+                state.selectedAnswer = null;
+                state.isAnswerCorrect = null;
+                render();
+            } else {
+                stopTimer();
+                state.view = 'results';
+                render();
+                enviarCorreo();
+            }
+        }
+
+        function enviarCorreo() {
+            if (!state.studentEmail) return;
+            state.emailStatus = 'sending';
+            render();
+            const scorePerc = Math.round((state.score / state.activeQuestions.length) * 100);
+            const totalQ = state.activeQuestions.length;
+            let imageUrl = '';
+            let mensaje = '';
+            if (scorePerc >= 90) {
+                imageUrl = 'https://img.icons8.com/color/128/medal2.png';
+                mensaje = `¡Excelente trabajo, ${state.studentName}! Obtuviste un resultado sobresaliente.`;
+            } else if (scorePerc >= 70) {
+                imageUrl = 'https://img.icons8.com/color/128/diploma.png';
+                mensaje = `¡Muy bien, ${state.studentName}! Has aprobado con un buen resultado.`;
+            } else if (scorePerc >= 50) {
+                imageUrl = 'https://img.icons8.com/color/128/ok.png';
+                mensaje = `Buen esfuerzo, ${state.studentName}. Sigue practicando para mejorar.`;
+            } else {
+                imageUrl = 'https://img.icons8.com/color/128/error.png';
+                mensaje = `Ánimo, ${state.studentName}. Revisa el material y vuelve a intentarlo.`;
+            }
+            const params = {
+                to_name: state.studentName,
+                to_email: state.studentEmail,
+                score: scorePerc,
+                correct_answers: state.score,
+                total_questions: totalQ,
+                mode_name: state.currentMode.toUpperCase(),
+                image_url: imageUrl,
+                mensaje: mensaje,
+                fecha: new Date().toLocaleDateString('es-ES', {
+                    year: 'numeric', month: 'long', day: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                })
+            };
+            emailjs.send("service_dhvsi72", "template_cy74x9h", params)
+                .then(() => {
+                    state.emailStatus = 'success';
+                    render();
+                })
+                .catch((err) => {
+                    console.error('Error EmailJS:', err);
+                    state.emailStatus = 'error';
+                    render();
+                });
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+           
+            let modeTitle = '';
+            let modeDesc = '';
+            if (state.currentMode === 'deber') {
+                modeTitle = '🧪 Deber';
+                modeDesc = 'Resuelve las 30 preguntas del banco en orden.';
+            } else if (state.currentMode === 'evaluacion') {
+                modeTitle = '📝 Repaso';
+                modeDesc = 'Prueba de 10 preguntas seleccionadas al azar.';
+            } else if (state.currentMode === 'extra') {
+                modeTitle = '📚 Práctica';
+                modeDesc = 'Resuelve las 20 preguntas de la Práctica.';
+            } else if (state.currentMode === 'evaluacion_final') {
+                modeTitle = '📊 Evaluación';
+                modeDesc = 'Resuelve las 16 preguntas de la Evaluación (tiempo límite: 16 min).';
+            }
+           
+            if (state.view === 'quiz_home') {
+                app.innerHTML = `
+                <div class="text-center py-16 animate-fade-in bg-white rounded-[3rem] shadow-xl border">
+                    <h2 class="text-4xl font-black text-slate-800 mb-2">${modeTitle}</h2>
+                    <p class="text-slate-500 mb-8 text-lg">${modeDesc}</p>
+                    <button onclick="startQuiz()" class="bg-emerald-600 text-white px-12 py-5 rounded-2xl font-black text-xl hover:bg-emerald-700 transition-all">
+                        INICIAR
+                    </button>
+                </div>`;
+            }
+
+            if (state.view === 'name_input') {
+                app.innerHTML = `
+                <div class="max-w-md mx-auto bg-white p-10 rounded-[2.5rem] shadow-2xl animate-fade-in">
+                    <h2 class="text-2xl font-black mb-6 text-center">Registro de Estudiante</h2>
+                    <input id="name-in" type="text" placeholder="Nombre y Apellido completo" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl mb-4 focus:border-emerald-500 outline-none">
+                   
+                    <div class="relative mb-1">
+                        <input id="email-in" type="email" placeholder="Correo para recibir nota (Gmail, Hotmail…)"
+                               class="w-full p-4 bg-slate-50 border border-slate-300 rounded-xl focus:border-emerald-500 outline-none transition-colors"
+                               oninput="onEmailInput()" onblur="onEmailInput()">
+                    </div>
+                   
+                    <div id="email-feedback" class="min-h-[22px] mb-1"></div>
+                    <div id="email-analysis" class="mb-5"></div>
+                   
+                    <button onclick="validaDatos()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-slate-800 transition-all">
+                        ENTRAR AL TEST
+                    </button>
+                    <p class="text-center text-[11px] text-slate-400 mt-4">Se verifica formato y se descartan correos temporales. No se envía nada hasta terminar el test.</p>
+                </div>`;
+                setTimeout(updateEmailUI, 50);
+            }
+
+            if (state.view === 'playing') {
+                const q = state.activeQuestions[state.currentQuestion];
+                const progress = ((state.currentQuestion + 1) / state.activeQuestions.length) * 100;
+                const multi = isMultiQuestion(q);
+                const selected = multi
+                    ? (Array.isArray(state.selectedAnswer) ? state.selectedAnswer : [])
+                    : (state.selectedAnswer ? [state.selectedAnswer] : []);
+
+                const multiHint = multi
+                    ? `<p class="text-sm text-sky-600 font-semibold mb-4">
+                         Selección múltiple · elige q.maxSelectrespuesta{q.maxSelect > 1 ? 's' : ''}
+                         ${selected.length > 0 ? `(${selected.length}/${q.maxSelect})` : ''}
+                       </p>`
+                    : '';
+
+                const timerHtml = (state.currentMode === 'evaluacion_final')
+                    ? `<div id="eval-timer" class="px-3 py-1.5 rounded-xl border-2 font-black text-sm tabular-nums ${getTimerPhaseClass(state.timeLeft)}">
+                           ${formatTime(state.timeLeft)}
+                       </div>`
+                    : '';
+
+                app.innerHTML = `
+                <div class="animate-fade-in">
+                    <div class="flex justify-between items-center mb-6 px-4 gap-4">
+                        <span class="font-black text-emerald-600">${state.currentQuestion + 1} / ${state.activeQuestions.length}</span>
+                        <div class="flex-1 max-w-xs bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div class="bg-emerald-500 h-full transition-all" style="width:${progress}%"></div>
+                        </div>
+                        ${timerHtml}
+                    </div>
+                    <div class="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-xl border">
+                        <h2 class="text-2xl font-bold text-slate-800 mb-2 leading-tight">${q.question}</h2>
+                        ${multiHint}
+                        <div class="grid gap-3">
+                            ${q.options.map((opt, idx) => {
+                                let style = "border-slate-100 bg-slate-50 hover:border-emerald-200";
+                                const isSelected = selected.includes(opt);
+
+                                if (state.isAnswerCorrect !== null) {
+                                    if (multi) {
+                                        const correctSet = Array.isArray(q.answer) ? q.answer : [q.answer];
+                                        if (correctSet.includes(opt) && isSelected) {
+                                            style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                        } else if (isSelected && !correctSet.includes(opt)) {
+                                            style = "border-red-500 bg-red-100 text-red-800";
+                                        } else if (correctSet.includes(opt) && !isSelected) {
+                                            style = "border-emerald-300 bg-emerald-50 text-emerald-700";
+                                        }
+                                    } else {
+                                        if (opt === q.answer) {
+                                            style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                        } else if (isSelected) {
+                                            style = "border-red-500 bg-red-100 text-red-800";
+                                        }
+                                    }
+                                } else if (isSelected) {
+                                    if (multi) {
+                                        style = "border-sky-400 bg-sky-100 text-sky-800";
+                                    } else {
+                                        style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                    }
+                                }
+
+                                return `<button onclick="handleAnswer(${idx})" 
+                                            class="p-5 text-left border-2 rounded-xl font-bold transition-all ${style}">
+                                            ${opt}
+                                        </button>`;
+                            }).join('')}
+                        </div>
+
+                        ${multi && state.isAnswerCorrect === null ? `
+                            <button onclick="checkMultiAnswer()" 
+                                class="mt-6 w-full py-4 rounded-xl font-bold transition-all
+                                ${selected.length === q.maxSelect 
+                                    ? 'bg-sky-600 text-white hover:bg-sky-700' 
+                                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'}"
+                                ${selected.length !== q.maxSelect ? 'disabled' : ''}>
+                                Comprobar respuesta (selected.length/{q.maxSelect})
+                            </button>
+                        ` : ''}
+
+                        ${state.selectedAnswer !== null && state.isAnswerCorrect === false ? `
+                            <div class="mt-6 p-5 bg-amber-50 border border-amber-200 rounded-xl">
+                                <p class="font-bold text-amber-800 mb-2">Explicación:</p>
+                                <p class="text-slate-700">${q.explanation}</p>
+                            </div>
+                            <button onclick="nextQuestion()" class="mt-6 w-full bg-emerald-600 text-white py-4 rounded-xl font-bold hover:bg-emerald-700 transition-all">
+                                Siguiente pregunta
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>`;
+            }
+
+            if (state.view === 'results') {
+                const scorePerc = Math.round((state.score / state.activeQuestions.length) * 100);
+                app.innerHTML = `
+                <div class="max-w-md mx-auto text-center animate-fade-in bg-white p-12 rounded-[3rem] shadow-2xl">
+                    <h2 class="text-2xl font-black mb-2">${state.studentName}</h2>
+                    <p class="text-slate-400 uppercase text-xs font-bold mb-6">${state.currentMode}</p>
+                    <div class="text-7xl font-black text-emerald-600 mb-4">${scorePerc}%</div>
+                    <p class="text-lg font-bold text-slate-700 mb-10">${state.score} / ${state.activeQuestions.length} correctas</p>
+                    <button onclick="location.reload()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold">VOLVER AL INICIO</button>
+                    <p class="mt-6 text-xs font-bold text-slate-400">
+                        ${state.emailStatus === 'success' ? '✅ Nota e imagen enviadas al correo' :
+                          state.emailStatus === 'error' ? '⚠️ Error al enviar nota e imagen' :
+                          '⏳ Enviando nota e imagen al correo...'}
+                    </p>
+                </div>`;
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>
